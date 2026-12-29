@@ -1,2 +1,9 @@
 # BBBP.csv
     -  number (int), molecule name (string ), p_np (bool), smiles (string)
+    -  raw csv data on the Blood Brain Barrier Permeability of Molecules
+# train_scaffold.csv
+    - smiles (string),label (bool, same as p_np),scaffold (string)
+    - Training - cleaned Murkco Scaffolds for the data
+# val_scaffold.csv
+    - smiles (string),label (bool, same as p_np),scaffold (string)
+    - Validation - cleaned Murkco Scaffolds for the data

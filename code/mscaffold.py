@@ -63,7 +63,7 @@ def clean_and_split_bbbp(
 
     clean_df = pd.DataFrame(rows)
 
-    # Drop conflicting duplicate SMILES if both 0 and 1 appear for the same structure
+    # Remove conflicting duplicate SMILES if both 0 and 1 appear for the same structure
     conflict_smiles = (
         clean_df.groupby("smiles")["label"].nunique().pipe(lambda s: set(s[s > 1].index))
     )
@@ -72,7 +72,7 @@ def clean_and_split_bbbp(
 
     clean_df = clean_df.drop_duplicates(subset=["smiles"], keep="first").reset_index(drop=True)
 
-    # Group by Murcko scaffold so structural analogs stay on one side of the split
+    # Group by Murcko scaffold so structural analogs stay on one side of the split (for true training)
     groups = defaultdict(list)
     for idx, scaf in enumerate(clean_df["scaffold"]):
         groups[scaf].append(idx)
