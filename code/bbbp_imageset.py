@@ -5,8 +5,9 @@ import random
 import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import Draw
+from PIL import Image
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, DataLoader
 import torchvision.transforms as T
 from torchvision.transforms import functional as TF
 
@@ -20,21 +21,40 @@ CACHE_DIR = BASE_DIR / "cache"
 MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 
-class BBBPDataset(Dataset):
-    def __init__(self, csv_path, train=False, seed=42):
+class BBBPImageDataset(Dataset):
+    def __init__(self, csv_path, train=False, size=224, seed=42):
         self.df = pd.read_csv(csv_path).reset_index(drop=True)
         self.train = train
         self.seed = seed
         self.norm = T.Normalize(MEAN, STD)
+        self.size = size
         self.cache_dir = Path(CACHE_DIR)
 
     def __len__(self):
         return len(self.df)
 
+    def _load_img(self, idx, smiles):
+        path = self.cache_dir / f"mol_{idx}.png"
+        if path.exists():
+            return TF.to_tensor(TF.pil_to_tensor(Draw.MolToImage(Chem.MolFromSmiles(smiles), size(self.size,self.size)))) if False else self._read_png(path)
+
+        mol = Chem.MolFromSmiles(smiles)
+        if mol is None or mol.GetNumHeavyAtoms() == 0:
+            raise ValueError(f"Invalid smiles at this index: {idx}: {smiles!r}")
+
+        img = Draw.MolToImage(mol, size=(self.size,self.size)).convert("RGB")
+        img.save(self.cache_dir / f"mol_{idx}.png")
+        return img
+
+    def _read_png(self, path):
+        with Image.open(path) as im:
+            return im.convert("RGB")
+
+
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
         mol = Chem.MolFromSmiles(row["smiles"])
-        img = Draw.MolToImage(mol, size=(224, 224)).convert("RGB")
+        img = Draw.MolToImage(mol, size=(self.size, self.size)).convert("RGB")
 
         if self.train:
             rng = random.Random(self.seed + idx)
@@ -49,3 +69,26 @@ class BBBPDataset(Dataset):
         x = self.norm(TF.to_tensor(img))
         y = torch.tensor(float(row["label"]), dtype=torch.float32)
         return x, y
+
+def get_loaders(batch_size=16, seed=42, use_cache=True):
+    train_ds = BBBPImageDataset(
+        DATA_DIR / "train_scaffold.csv",
+        train=True,
+        seed=seed,
+        cache_dir=(CACHE_DIR / "train") if use_cache else None,
+    )
+    val_ds = BBBPImageDataset(
+        DATA_DIR / "val_scaffold.csv",
+        train=False,
+        seed=seed,
+        cache_dir=(CACHE_DIR / "val") if use_cache else None,
+    )
+    return (
+        DataLoader(train_ds, batch_size=batch_size, shuffle=True),
+        DataLoader(val_ds, batch_size=batch_size, shuffle=False),
+    )
+
+if __name__ == "__main__":
+    train_loader, val_loader = get_loaders(batch_size = 16, seed=42, use_cache=True)
+    xb, yb = next(iter(train_loader))
+    print("xb:", xb.shape, "yb:", yb.shape, "val len:", len(val_loader.dataset))
