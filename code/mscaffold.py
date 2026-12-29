@@ -18,8 +18,8 @@ RAW_CSV = DATA_DIR / "BBBP.csv"
 TRAIN_CSV = DATA_DIR / "train_scaffold.csv"
 VAL_CSV = DATA_DIR / "val_scaffold.csv"
 
+# error log is optional
 RDLogger.DisableLog("rdApp.*")
-
 
 def canonicalize_smiles(smiles: str) -> str | None:
     if not isinstance(smiles, str) or not smiles.strip():
@@ -42,8 +42,8 @@ def clean_and_split_bbbp(
     input_csv: str = RAW_CSV,
     train_out: str =TRAIN_CSV,
     val_out: str = VAL_CSV,
-    train_frac: float = 0.8,
-    seed: int = 42,
+    train_frac: float = 0.8, #80/20 split between validation & training data
+    seed: int = 42, #random seed (any seed number works)
 ):
     df = pd.read_csv(input_csv)
     rows = []
@@ -82,10 +82,10 @@ def clean_and_split_bbbp(
     rng.shuffle(scaffolds)
     scaffolds.sort(key=lambda item: len(item[1]), reverse=True)
 
-    target_train = int(round(len(clean_df) * train_frac))
+    target_train = int(round(len(clean_df) * train_frac)) 
     train_idx, val_idx = [], []
     for _, idxs in scaffolds:
-        if len(train_idx) + len(idxs) <= target_train:
+        if len(train_idx) + len(idxs) <= target_train: #fill training data first and then when filled, move to val
             train_idx.extend(idxs)
         else:
             val_idx.extend(idxs)
