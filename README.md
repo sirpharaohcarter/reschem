@@ -36,7 +36,6 @@ reschem/
 ## Tasks
 
 - tbd
-    - Complete and verify BBBPDataset
     - Fine-tune ResNet-18
     - Train Morgan Fingerprint (ECFP4) & Compare to ResNet-18
     - Create Grad-CAM Heatmaps & Analyze Errors
@@ -44,12 +43,25 @@ reschem/
 - done
     - Imported data
     - Cleaned date & Organized using Bemis-Murcko Scaffold splitting
+    - Complete and verify BBBPDataset
 
 ## Images
-- Promethazine 
-    - 10-[2-(dimethylamino)propyl]-10H-phenothiazine
-    - Blood-Brain Barrier Permeable! 
-    - Lipophilic Antihistamine
-    - Prescription Only
-
-![Promethazine (mol_142) 224x224 molecular structure](images/mol_142.png)
+<table>
+  <tr>
+    <td valign="top">
+      <ul>
+        <li>Promethazine
+          <ul>
+            <li>10-[2-(dimethylamino)propyl]-10H-phenothiazine</li>
+            <li>Blood-Brain Barrier Permeable!</li>
+            <li>Lipophilic Antihistamine</li>
+            <li>Prescription Only</li>
+          </ul>
+        </li>
+      </ul>
+    </td>
+    <td valign="top">
+      <img src="images/mol_142.png" alt="Promethazine 224x224 molecular structure" width="224">
+    </td>
+  </tr>
+</table>
