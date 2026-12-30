@@ -30,6 +30,7 @@ reschem/
 │   └── bbbp_dataset.py   # 224x224 MolToImage rendering, caching, augmentations, DataLoaders
 ├── data/                 # Raw BBBP CSV and generated train/val scaffold CSVs
 └── cache/                # Cached 224x224 molecular PNGs
+```
 
 ## Tasks
 
