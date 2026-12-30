@@ -39,7 +39,7 @@ reschem/
     - Fine-tune ResNet-18
     - Train Morgan Fingerprint (ECFP4) & Compare to ResNet-18
     - Create Grad-CAM Heatmaps & Analyze Errors
-    - Possible demo ¯\_(ツ)_/¯
+    - Possible demo ¯\\_(ツ)_/¯
 - done
     - Imported data
     - Cleaned date & Organized using Bemis-Murcko Scaffold splitting
@@ -50,12 +50,12 @@ reschem/
   <tr>
     <td valign="top">
       <ul>
-        <li>Promethazine
-          <ul>
+        <li><b>Promethazine</b>
+          <ul style="margin: 0; line-height: 2.2;">
             <li>10-[2-(dimethylamino)propyl]-10H-phenothiazine</li>
             <li>Blood-Brain Barrier Permeable!</li>
             <li>Lipophilic Antihistamine</li>
-            <li>Prescription Only</li>
+            <li>Prescription Only (random fact)</li>
           </ul>
         </li>
       </ul>
