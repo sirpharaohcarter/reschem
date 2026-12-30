@@ -1,19 +1,44 @@
 # reschem
 
-Molecular property predictor that focuses on Blood Brain Barrier Permeability
+Molecular property predictor that focuses on Blood-Brain Barrier Permeability (BBBP)
 
-ResNETS + Resonance
+Uses 2D Molecular Structural Images to fine tune a ResNet-18 model, and highlights
+the important regions and features for each prediction
+
+**ResNETS + Resonance**
 
 ## Table of Contents
 
-- Empty for now!
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Tasks](#tasks)
 
 ## Features
+
+- **Scaffold Splits**
+- **Structure Safe Images**
+- **Resnet-18 Classification**
+- **Fingerprint Comparison**
+- **Grad-CAM**
+
+## Project Structure
+
+```text
+reschem/
+├── code/
+│   ├── mscaffold.py      # SMILES cleaning, deduplication, and 80/20 Murcko scaffold split
+│   └── bbbp_dataset.py   # 224x224 MolToImage rendering, caching, augmentations, DataLoaders
+├── data/                 # Raw BBBP CSV and generated train/val scaffold CSVs
+└── cache/                # Cached 224x224 molecular PNGs
 
 ## Tasks
 
 - tbd
-    - 
+    - Complete and verify BBBPDataset
+    - Fine-tune ResNet-18
+    - Train Morgan Fingerprint (ECFP4) & Compare to ResNet-18
+    - Create Grad-CAM Heatmaps & Analyze Errors
+    - Possible demo ¯\_(ツ)_/¯
 - done
-    - imported data
-    - cleaned data
+    - Imported data
+    - Cleaned date & Organized using Bemis-Murcko Scaffold splitting
