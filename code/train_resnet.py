@@ -7,6 +7,7 @@ import numpy as np
 from bbbp_imageset import get_loaders
 
 from sklearn.metrics import roc_auc_score
+import argparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = BASE_DIR / "models"
@@ -76,19 +77,55 @@ def evaluate_roc_auc(model: nn.Module,
     y_prob_arr = np.concatenate(y_prob)
     return float(roc_auc_score(y_true_arr, y_prob_arr))
 
+# argument parser for retrials and beter turning
+def parse_args():
+    parser = argparse.ArgumentParser(description="Fine-tune ResNet-18 on BBBP")
+    parser.add_argument("--run-name", type=str, default="resnet18_v2_tuned")
+    parser.add_argument("--epochs", type=int, default=12)
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--lr-backbone", type=float, default=3e-5)
+    parser.add_argument("--lr-head", type=float, default=3e-4)
+    parser.add_argument("--weight-decay", type=float, default=1e-2)
+    parser.add_argument("--dropout", type=float, default=0.4)
+    parser.add_argument("--patience", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=42)
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
+
+    #Just fillers for the ResNET parameters, all specified through the arg parsing
+    args = parse_args()
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+
     device = get_device()
-    train_loader, val_loader = get_loaders(batch_size=16, seed=42, use_cache=True)
-    model = build_resnet18(dropout_p=0.3).to(device)
+    train_loader, val_loader = get_loaders(
+        batch_size=args.batch_size, seed=args.seed, use_cache=True
+    )
+    model = build_resnet18(dropout_p=args.dropout).to(device)
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    ckpt_path = MODEL_DIR / f"{args.run_name}.pt"
 
+    backbone_params = [
+        p for n, p in model.named_parameters() if not n.startswith("fc.")
+    ]
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": backbone_params, "lr": args.lr_backbone},
+            {"params": model.fc.parameters(), "lr": args.lr_head},
+        ],
+        weight_decay=args.weight_decay,
+    )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=args.epochs, eta_min=1e-6
+    )
     criterion = nn.BCEWithLogitsLoss()
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
-
-    epochs = 5
     best_auc = float("-inf")
+    epochs_no_improve = 0
 
     print("Device:", device)
     for epoch in range(1, epochs + 1):
@@ -98,13 +135,18 @@ if __name__ == "__main__":
         saved_msg = ""
         if val_auc > best_auc:
             best_auc = val_auc
+            Path(CKPT_PATH).parent.mkdir(parents=True, exist_ok=True)
             torch.save(model.state_dict(), CKPT_PATH)
             saved_msg = " <-- saved best"
 
         print(
-            f"Epoch {epoch:02d}/{epochs:02d} | "
+            f"Epoch {epoch:02d}/{args:epochs:02d} | "
             f"Train Loss: {train_loss:.4f} | "
             f"Val ROC-AUC: {val_auc:.4f}{saved_msg}"
         )
+
+        if epochs_no_improve >= args.patience:
+            print(f"Early stop at epoch {epoch:02d}")
+            break
 
     print(f"Best Val ROC-AUC: {best_auc:.4f} | Checkpoint: {CKPT_PATH}")
