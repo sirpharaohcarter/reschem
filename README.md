@@ -12,6 +12,7 @@ the important regions and features for each prediction
 - [Features](#features)
 - [Project Structure](#project-structure)
 - [Tasks](#tasks)
+- [Images](#images)
 
 ## Features
 
@@ -43,3 +44,8 @@ reschem/
 - done
     - Imported data
     - Cleaned date & Organized using Bemis-Murcko Scaffold splitting
+
+## Images
+- Promethazine 
+    - 10-[2-(dimethylamino)propyl]-10H-phenothiazine
+![Promethazine (mol_142) 224x224 molecular structure](images/mol_142.png)

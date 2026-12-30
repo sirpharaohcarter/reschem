@@ -22,13 +22,16 @@ MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 
 class BBBPImageDataset(Dataset):
-    def __init__(self, csv_path, train=False, size=224, seed=42):
+    def __init__(self, csv_path, train=False, size=224, seed=42, cache_dir=None):
         self.df = pd.read_csv(csv_path).reset_index(drop=True)
         self.train = train
         self.seed = seed
         self.norm = T.Normalize(MEAN, STD)
         self.size = size
-        self.cache_dir = Path(CACHE_DIR)
+        self.cache_dir = Path(cache_dir) if cache_dir is not None else None
+
+        if self.cache_dir is not None:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def __len__(self):
         return len(self.df)
@@ -36,11 +39,11 @@ class BBBPImageDataset(Dataset):
     def _load_img(self, idx, smiles):
         path = self.cache_dir / f"mol_{idx}.png"
         if path.exists():
-            return TF.to_tensor(TF.pil_to_tensor(Draw.MolToImage(Chem.MolFromSmiles(smiles), size(self.size,self.size)))) if False else self._read_png(path)
+            return self._read_png(path)
 
         mol = Chem.MolFromSmiles(smiles)
         if mol is None or mol.GetNumHeavyAtoms() == 0:
-            raise ValueError(f"Invalid smiles at this index: {idx}: {smiles!r}")
+            raise ValueError(f"Bruh, Invalid smiles at this index: {idx}: {smiles!r}")
 
         img = Draw.MolToImage(mol, size=(self.size,self.size)).convert("RGB")
         img.save(self.cache_dir / f"mol_{idx}.png")
@@ -53,8 +56,7 @@ class BBBPImageDataset(Dataset):
 
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
-        mol = Chem.MolFromSmiles(row["smiles"])
-        img = Draw.MolToImage(mol, size=(self.size, self.size)).convert("RGB")
+        img = self._load_img(idx, row["smiles"]) #use load image for the caching & SMILES validation
 
         if self.train:
             rng = random.Random(self.seed + idx)
