@@ -29,7 +29,8 @@ def canonicalize_smiles(smiles: str) -> str | None:
         return None
     return Chem.MolToSmiles(mol, canonical=True)
 
-
+# Murcko Scaffold removes terminal side chains
+# Purely for grouping
 def get_murcko_scaffold(canonical_smiles: str) -> str:
     mol = Chem.MolFromSmiles(canonical_smiles)
     if mol is None:

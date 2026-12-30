@@ -2,8 +2,7 @@
 
 Molecular property predictor that focuses on Blood-Brain Barrier Permeability (BBBP)
 
-Uses 2D Molecular Structural Images to fine tune a ResNet-18 model, and highlights
-the important regions and features for each prediction
+Uses 2D Molecular Structural Images to fine tune a ResNet-18 model, compares it to other trained models and highlights the important regions and features for each prediction
 
 **ResNETS + Resonance**
 
@@ -36,14 +35,15 @@ reschem/
 ## Tasks
 
 - tbd
-    - Fine-tune ResNet-18
     - Train Morgan Fingerprint (ECFP4) & Compare to ResNet-18
     - Create Grad-CAM Heatmaps & Analyze Errors
-    - Possible demo ¯\\_(ツ)_/¯
+    - Possible demo ¯\\\_(ツ)\_/¯
+
 - done
     - Imported data
     - Cleaned date & Organized using Bemis-Murcko Scaffold splitting
     - Complete and verify BBBPDataset
+    - Fine-tune ResNet-18
 
 ## Images
 <table>
