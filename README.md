@@ -48,4 +48,8 @@ reschem/
 ## Images
 - Promethazine 
     - 10-[2-(dimethylamino)propyl]-10H-phenothiazine
+    - Blood-Brain Barrier Permeable! 
+    - Lipophilic Antihistamine
+    - Prescription Only
+
 ![Promethazine (mol_142) 224x224 molecular structure](images/mol_142.png)
